@@ -1,0 +1,42 @@
+name: adocslides
+description: Build AsciiDoc slides into reveal.js decks and publish them to GitHub Pages
+author: adyanmidzic08
+branding:
+  icon: monitor
+  color: blue
+
+inputs:
+  output:
+    description: Output directory (must match "output" in .adocslides.yaml)
+    default: dist
+  publish:
+    description: Deploy the slides to GitHub Pages
+    default: "true"
+
+outputs:
+  page_url:
+    description: URL of the published slides
+    value: ${{ steps.deploy.outputs.page_url }}
+
+runs:
+  using: composite
+  steps:
+    - name: Build slides
+      shell: bash
+      env:
+        REF: ${{ github.action_ref }}
+      # @v1 -> image tag 1, @v1.2.0 -> 1.2.0, local "uses: ./" -> main
+      run: |
+        TAG="${REF#v}"
+        docker run --rm -v "$GITHUB_WORKSPACE:/documents" "ghcr.io/adyanmidzic08/adocslides:${TAG:-main}" build
+
+    - name: Upload Pages artifact
+      if: inputs.publish == 'true'
+      uses: actions/upload-pages-artifact@v4
+      with:
+        path: ${{ inputs.output }}
+
+    - name: Deploy to GitHub Pages
+      id: deploy
+      if: inputs.publish == 'true'
+      uses: actions/deploy-pages@v4
