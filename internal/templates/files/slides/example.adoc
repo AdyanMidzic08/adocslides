@@ -1,0 +1,10 @@
+= Welcome to adocslides
+
+== Hello 👋
+
+These slides were made with *adocslides*.
+
+== Second slide
+
+* Point one
+* Point two
