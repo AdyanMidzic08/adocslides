@@ -2,40 +2,59 @@ package cmd
 
 import (
 	"fmt"
+	"os"
 
 	"github.com/adyanmidzic08/adocslides/internal/config"
+	"github.com/adyanmidzic08/adocslides/internal/docker"
 	"github.com/adyanmidzic08/adocslides/internal/render"
 	"github.com/spf13/cobra"
 )
 
-var buildCmd = &cobra.Command {
-	Use: "build",
+var buildCmd = &cobra.Command{
+	Use:   "build",
 	Short: "Render all .adoc files to the output directory",
 	RunE: func(cmd *cobra.Command, args []string) error {
 		cfg, err := config.Load(config.FileName)
 
 		if err != nil {
-			return fmt.Errorf("Could not load config: %w",err)
+			return fmt.Errorf("Could not load config: %w", err)
 		}
 
 		files, err := render.FindAdocFiles(cfg.SourceDir)
-		if(err != nil) {
+		if err != nil {
 			return fmt.Errorf("could not search %s: %w", cfg.SourceDir, err)
 		}
 
 		if len(files) == 0 {
-			return fmt.Errorf("no .adoc files found in %s",cfg.SourceDir)
+			return fmt.Errorf("no .adoc files found in %s", cfg.SourceDir)
 		}
 
-		for _, f := range files {
-			fmt.Println("found:", f)
+		workDir, err := os.Getwd()
+		if err != nil {
+			return fmt.Errorf("could not get current directory: %w", err)
 		}
 
+		dockerArgs := []string{
+			"asciidoctor-revealjs",
+			"-a", "revealjsdir=https://cdn.jsdelivr.net/npm/reveal.js@" + cfg.RevealVersion,
+			"-a", "revealjs_theme=" + cfg.Theme,
+			"-R", cfg.SourceDir,
+			"-D", cfg.OutputDir,
+		}
+		dockerArgs = append(dockerArgs, files...)
+
+		fmt.Printf("rendering %d file(s)...\n", len(files))
+
+		if err := docker.Run(workDir, dockerArgs...); err != nil {
+			return fmt.Errorf("rendering failed: %w", err)
+		}
+
+		fmt.Printf("done: slides written to %s/\n", cfg.OutputDir)
 		return nil
+
 	},
 }
 
 func init() {
 	rootCmd.AddCommand(buildCmd)
 }
-

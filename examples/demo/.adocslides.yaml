@@ -1,0 +1,4 @@
+source: slides       # folder with your .adoc files
+output: dist         # where the HTML is written
+theme: black         # reveal.js theme: black, white, moon, league, ...
+reveal_version: 6.0.2

@@ -12,6 +12,8 @@ var rootCmd = &cobra.Command {
 	Use: "adocslides",
 	Short: "Turn AsciiDoc into reaveal.js slides decks",
 	Version: version,
+	SilenceUsage: true,
+	SilenceErrors: true,
 }
 
 func Execute() {
