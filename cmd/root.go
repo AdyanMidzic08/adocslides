@@ -15,8 +15,8 @@ var rootCmd = &cobra.Command {
 }
 
 func Execute() {
-	if error := rootCmd.Execute(); error != nil {
-		fmt.Fprintln(os.Stderr,error)
+	if err := rootCmd.Execute(); err != nil {
+		fmt.Fprintln(os.Stderr,err)
 		os.Exit(1)
 	}
 }

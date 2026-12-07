@@ -28,16 +28,16 @@ func Default() Config {
 func Load(path string) (Config,error) {
 	cfg := Default();
 
-	data, error := os.ReadFile(path)
+	data, err := os.ReadFile(path)
 
-	if errors.Is(error, os.ErrNotExist) {
+	if errors.Is(err, os.ErrNotExist) {
 		return cfg, nil
 	} 
 
-	if error != nil {
-		return cfg, error
+	if err != nil {
+		return cfg, err
 	}
 
-	error = yaml.Unmarshal(data, cfg)
-	return cfg, error	
+	err = yaml.Unmarshal(data, cfg)
+	return cfg, err	
 }
