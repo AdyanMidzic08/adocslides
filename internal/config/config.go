@@ -38,6 +38,6 @@ func Load(path string) (Config,error) {
 		return cfg, err
 	}
 
-	err = yaml.Unmarshal(data, cfg)
+	err = yaml.Unmarshal(data, &cfg)
 	return cfg, err	
 }
