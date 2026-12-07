@@ -43,6 +43,10 @@ var buildCmd = &cobra.Command{
 		}
 		dockerArgs = append(dockerArgs, files...)
 
+		if err := docker.Check(); err != nil {
+			return err
+		}
+
 		fmt.Printf("rendering %d file(s)...\n", len(files))
 
 		if err := docker.Run(workDir, dockerArgs...); err != nil {
