@@ -19,7 +19,8 @@
 # vendor/
 
 # Go workspace file
-go.workadocslides
+go.work
+adocslides
 
 bin/
 dist/

@@ -12,7 +12,7 @@ const FileName = ".adocslides.yaml"
 type Config struct {
 	SourceDir string `yaml:"source"`
 	OutputDir string `yaml:"output"`
-	Theme	  string `yaml:theme`
+	Theme	  string `yaml:"theme"`
 	RevealVersion string `yaml:"reveal_version"`
 }
 
