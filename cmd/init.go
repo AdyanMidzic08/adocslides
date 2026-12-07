@@ -33,6 +33,8 @@ var initCmd = &cobra.Command{
 
 		fmt.Println("\nNext steps:")
 		fmt.Println("  adocslides build")
+		fmt.Println("\nTo publish on every push, set Settings → Pages → Source: GitHub Actions")
+		fmt.Println("and push to main. .github/workflows/slides.yml does the rest.")
 		return nil
 	},
 }
