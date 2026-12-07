@@ -1,5 +1,5 @@
-# Demo-GIF aufnehmen: vhs docs/demo.tape (braucht vhs und laufendes Docker)
-Output docs/demo.gif
+# Terminal-Teil der Demo, wird von docs/demo.sh aufgerufen
+Output docs/demo-terminal.gif
 Set FontSize 18
 Set Width 1100
 Set Height 600
@@ -16,4 +16,7 @@ Sleep 1.5s
 Type "adocslides build" Enter
 Sleep 8s
 Type "ls dist" Enter
-Sleep 3s
+Sleep 2s
+Type "adocslides serve" Enter
+Sleep 4s
+Ctrl+C
