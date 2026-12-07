@@ -20,3 +20,8 @@
 
 # Go workspace file
 go.workadocslides
+
+bin/
+dist/
+adocslides
+.DS_Store
