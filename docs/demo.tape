@@ -6,7 +6,7 @@ Set Height 600
 Set TypingSpeed 60ms
 
 Hide
-Type "rm -rf ~/adocslides-demo && mkdir ~/adocslides-demo && cd ~/adocslides-demo && clear" Enter
+Type `export PATH="$PWD/bin:$PATH" && rm -rf ~/adocslides-demo && mkdir ~/adocslides-demo && cd ~/adocslides-demo && clear` Enter
 Show
 
 Type "adocslides init" Enter
