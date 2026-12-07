@@ -1,5 +1,10 @@
 # adocslides
 
+[![CI](https://github.com/AdyanMidzic08/adocslides/actions/workflows/ci.yml/badge.svg)](https://github.com/AdyanMidzic08/adocslides/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/AdyanMidzic08/adocslides)](https://github.com/AdyanMidzic08/adocslides/releases)
+
+![Demo](docs/demo.gif)
+
 ## Table of Contents
 
 1.  [Overview](#1-overview)
@@ -11,7 +16,8 @@
 7.  [Usage](#7-usage)
 8.  [Configuration](#8-configuration)
 9.  [Publishing to GitHub Pages](#9-publishing-to-github-pages)
-10. [License](#10-license)
+10. [Troubleshooting](#10-troubleshooting)
+11. [License](#11-license)
 
 ---
 
@@ -25,7 +31,7 @@
 - **One-command setup**: `init` scaffolds a ready-to-use project, `new` creates a presentation from a template.
 - **Live preview**: `serve` starts a local web server and rebuilds automatically whenever an `.adoc` file changes.
 - **Automatic index page**: Every build generates an `index.html` that links to all of your presentations.
-- **One-command publishing**: `publish` deploys the rendered slides to the `gh-pages` branch of your repository.
+- **Automatic publishing**: A GitHub Action builds and deploys your slides on every `git push`. `publish` remains available for manual deploys.
 - **No toolchain to install**: Rendering runs inside the official Asciidoctor Docker image, so Ruby and Asciidoctor never touch your machine.
 
 ---
@@ -52,7 +58,7 @@ dist/ ──► adocslides publish ──► gh-pages branch ──► GitHub Pa
 ```
 
 1.  **Find**: `build` searches the source directory (default `slides/`) for all `.adoc` files.
-2.  **Render**: It runs `asciidoctor-revealjs` in the `asciidoctor/docker-asciidoctor` container. Your project directory is mounted into the container, and reveal.js is loaded from the jsDelivr CDN.
+2.  **Render**: It runs `asciidoctor-revealjs` in the `asciidoctor/docker-asciidoctor` container (pinned to a fixed version). Your project directory is mounted into the container, and reveal.js is loaded from the jsDelivr CDN.
 3.  **Index**: The title of each presentation is read from its first line (`= Title`) and an `index.html` linking all decks is written to the output directory (default `dist/`).
 4.  **Serve**: `serve` runs a build, serves `dist/` on `localhost` and watches the source directory. Each change to an `.adoc` file triggers a new build.
 5.  **Publish**: `publish` copies `dist/` into a temporary Git repository, adds a `.nojekyll` file and force-pushes it to the `gh-pages` branch of your `origin` remote.
@@ -100,32 +106,28 @@ dist/ ──► adocslides publish ──► gh-pages branch ──► GitHub Pa
 
 ### Prerequisites
 
-- [Go](https://go.dev/dl/) (version 1.27 or higher) to build the CLI
 - [Docker](https://docs.docker.com/get-docker/) (installed and running) to render slides
 - [Git](https://git-scm.com/) to publish slides
 
 ### Installation
 
-1.  Clone the repository:
+**Prebuilt binary (recommended):** download the archive for your system (Linux, macOS, Windows; amd64 and arm64) from the [releases page](https://github.com/AdyanMidzic08/adocslides/releases), unpack it and put `adocslides` on your `PATH`.
 
-    ```bash
-    git clone https://github.com/AdyanMidzic08/adocslides.git
-    cd adocslides
-    ```
+**With Go** (1.27 or higher):
 
-2.  Install the CLI:
+```bash
+go install github.com/adyanmidzic08/adocslides@latest
+```
 
-    ```bash
-    go install .
-    ```
+**From source:**
 
-    Alternatively, build a local binary with `go build -o bin/adocslides .`
+```bash
+git clone https://github.com/AdyanMidzic08/adocslides.git
+cd adocslides
+go build -o bin/adocslides .
+```
 
-3.  Verify the installation:
-
-    ```bash
-    adocslides --version
-    ```
+Verify the installation with `adocslides --version`.
 
 ---
 
@@ -135,7 +137,7 @@ dist/ ──► adocslides publish ──► gh-pages branch ──► GitHub Pa
 
 ```bash
 mkdir my-talks && cd my-talks
-adocslides init                      # creates slides/example.adoc
+adocslides init                      # creates config, slides/example.adoc and the Pages workflow
 adocslides new "My First Talk"       # creates slides/my-first-talk.adoc
 adocslides serve                     # preview at http://localhost:8080
 ```
@@ -144,7 +146,7 @@ adocslides serve                     # preview at http://localhost:8080
 
 | Command                    | Description                                                        |
 | -------------------------- | ------------------------------------------------------------------ |
-| `adocslides init`          | Sets up example slides in the current directory                    |
+| `adocslides init`          | Sets up config, example slides and a GitHub Actions workflow       |
 | `adocslides new "<title>"` | Creates a new presentation in the source directory                 |
 | `adocslides build`         | Renders all `.adoc` files and writes an `index.html`               |
 | `adocslides serve`         | Builds, serves the output locally and rebuilds on every change     |
@@ -195,16 +197,45 @@ All keys are optional. Missing keys fall back to the values shown above.
 
 ## 9. Publishing to GitHub Pages
 
+### Automatically with the GitHub Action (recommended)
+
+`adocslides init` creates `.github/workflows/slides.yml`. To use it in an existing project, add this workflow yourself:
+
+```yaml
+name: Slides
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  slides:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.slides.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: slides
+        uses: adyanmidzic08/adocslides@v1
+```
+
+Then set **Settings → Pages → Source: GitHub Actions** once. Every push to `main` builds and deploys your slides; no local `publish` needed.
+
+| Input     | Default | Description                                         |
+| --------- | ------- | --------------------------------------------------- |
+| `output`  | `dist`  | Output directory, must match `output` in the config |
+| `publish` | `true`  | Set to `false` to only build                        |
+
+The action runs the image `ghcr.io/adyanmidzic08/adocslides`, which has a fixed version per release (`1.0.0`, `1.0`, `1`). There is no `latest` tag, so a new Asciidoctor release cannot break your build.
+
+### Manually from your machine
+
 1.  Make sure your project is a Git repository with a GitHub remote called `origin`.
-2.  Run:
-
-    ```bash
-    adocslides build
-    adocslides publish
-    ```
-
-3.  On your first publish, enable GitHub Pages in your repository:
-    **Settings → Pages → Branch: `gh-pages` / (root)**
+2.  Run `adocslides build` and then `adocslides publish`.
+3.  On your first publish, set **Settings → Pages → Source: Deploy from a branch → `gh-pages` / (root)**.
 
 Your slides are then available at `https://<username>.github.io/<repository>/`.
 
@@ -212,6 +243,21 @@ Your slides are then available at `https://<username>.github.io/<repository>/`.
 
 ---
 
-## 10. License
+## 10. Troubleshooting
+
+| Problem | Solution |
+| ------- | -------- |
+| `docker is not installed` | Install [Docker](https://docs.docker.com/get-docker/). |
+| `docker is installed but not running` | Start Docker Desktop, run `colima start` or `sudo systemctl start docker`. |
+| `no .adoc files found in slides` | Run `adocslides init` or check `source` in `.adocslides.yaml`. |
+| Slides show a white screen | The `reveal_version` does not match the converter. Use the default from the config section. |
+| `serve` fails with "address already in use" | Pick another port: `adocslides serve -p 3000`. |
+| Action fails with `manifest unknown` / `denied` | The image tag does not exist or the ghcr.io package is private. Use a released tag like `@v1`. |
+| Action deploy fails with 404 / "Pages not enabled" | Set **Settings → Pages → Source: GitHub Actions**. |
+| `publish` fails with `no git remote 'origin'` | Run `git remote add origin <url>`. |
+
+---
+
+## 11. License
 
 This project is licensed under the [MIT License](LICENSE).
