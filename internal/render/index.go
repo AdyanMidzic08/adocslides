@@ -47,6 +47,11 @@ func readTitle(path, fallback string) string {
 	return fallback
 }
 
+type indexData struct {
+	Presentations []Presentation
+	Notes         []Presentation
+}
+
 var indexTmpl = template.Must(template.New("index").Parse(`<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -64,19 +69,23 @@ var indexTmpl = template.Must(template.New("index").Parse(`<!DOCTYPE html>
 <body>
 <h1>Presentations</h1>
 <ul>
-{{range .}}  <li><a href="{{.Href}}">{{.Title}}</a></li>
+{{range .Presentations}}  <li><a href="{{.Href}}">{{.Title}}</a></li>
 {{end}}</ul>
+{{if .Notes}}<h2>Notes</h2>
+<ul>
+{{range .Notes}}  <li><a href="{{.Href}}">{{.Title}}</a></li>
+{{end}}</ul>{{end}}
 </body>
 </html>
 `))
 
 // WriteIndex schreibt die index.html in den Ausgabeordner.
-func WriteIndex(outputDir string, list []Presentation) error {
+func WriteIndex(outputDir string, presentations, notes []Presentation) error {
 	f, err := os.Create(filepath.Join(outputDir, "index.html"))
 	if err != nil {
 		return err
 	}
 	defer f.Close()
 
-	return indexTmpl.Execute(f, list)
+	return indexTmpl.Execute(f, indexData{Presentations: presentations, Notes: notes})
 }
