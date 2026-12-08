@@ -46,6 +46,11 @@ var newCmd = &cobra.Command{
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			return fmt.Errorf("could not create %s: %w", dir, err)
 		}
+		if newNotes {
+			if err := os.MkdirAll(filepath.Join(dir, "images"), 0o755); err != nil {
+				return fmt.Errorf("could not create images folder: %w", err)
+			}
+		}
 
 		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 			return fmt.Errorf("could not write %s: %w", path, err)
@@ -54,6 +59,9 @@ var newCmd = &cobra.Command{
 		fmt.Println("  created:", path)
 		fmt.Println("\nNext steps:")
 		fmt.Println("  edit", path)
+		if newNotes {
+			fmt.Println("  put images in", filepath.Join(dir, "images"), "and use image::name.png[]")
+		}
 		fmt.Println("  adocslides build")
 		return nil
 	},

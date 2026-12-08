@@ -83,6 +83,17 @@ func runBuild() error {
 		if err != nil {
 			return fmt.Errorf("could not collect notes: %w", err)
 		}
+		// asciidoctor does not copy images; ship notes/images next to the rendered HTML
+		imgSrc := filepath.Join(cfg.NotesDir, "images")
+		if _, err := os.Stat(imgSrc); err == nil {
+			imgDst := filepath.Join(notesOut, "images")
+			if err := os.RemoveAll(imgDst); err != nil {
+				return fmt.Errorf("could not clear old note images: %w", err)
+			}
+			if err := os.CopyFS(imgDst, os.DirFS(imgSrc)); err != nil {
+				return fmt.Errorf("could not copy note images: %w", err)
+			}
+		}
 		for i := range notes {
 			notes[i].Href = "notes/" + notes[i].Href
 		}

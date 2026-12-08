@@ -31,7 +31,7 @@
 - **One-command setup**: `init` scaffolds a ready-to-use project, `new` creates a presentation from a template.
 - **Live preview**: `serve` starts a local web server and rebuilds automatically whenever an `.adoc` file changes.
 - **Automatic index page**: Every build generates an `index.html` that links to all of your presentations and notes.
-- **Lecture notes**: Drop `.adoc` files in `notes/` and they are rendered as full HTML documents (with TOC) alongside your slides.
+- **Lecture notes**: Drop `.adoc` files in `notes/` and they are rendered as full HTML documents (with TOC) alongside your slides. Images go in `notes/images/` and are referenced with `image::name.png[]`.
 - **Automatic publishing**: A GitHub Action builds and deploys your slides on every `git push`. `publish` remains available for manual deploys.
 - **No toolchain to install**: Rendering runs inside the official Asciidoctor Docker image, so Ruby and Asciidoctor never touch your machine.
 

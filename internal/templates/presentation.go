@@ -35,6 +35,7 @@ func Note(title string) string {
 	return fmt.Sprintf(`= %s
 :toc: left
 :toclevels: 2
+:imagesdir: images
 
 == First Section
 

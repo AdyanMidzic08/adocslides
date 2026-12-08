@@ -1,6 +1,7 @@
 = Example Notes
 :toc: left
 :toclevels: 2
+:imagesdir: images
 
 == Introduction
 
@@ -27,6 +28,15 @@ appear in the table of contents on the left.
 [source,bash]
 ----
 echo "Hello, world!"
+----
+
+=== Images
+
+Put images in `notes/images/` and reference them by file name:
+
+[source,asciidoc]
+----
+image::diagram.png[A diagram]
 ----
 
 === Tables
