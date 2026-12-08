@@ -15,7 +15,11 @@ git commit -m "init: adocslides project" --allow-empty
 gh repo create "$REPO" --public --source=. --remote=origin --push
 
 # enable GitHub Actions as Pages source (may fail if Pages not available on free plan — harmless)
-gh api "repos/$USER/$REPO/pages" --method POST -f build_type=workflow 2>/dev/null \
+echo '{"build_type":"workflow"}' \
+  | gh api "repos/$USER/$REPO/pages" --method POST \
+      --header "Accept: application/vnd.github+json" \
+      --header "X-GitHub-Api-Version: 2022-11-28" \
+      --input - 2>/dev/null \
   && echo "Pages enabled." \
   || echo "Could not enable Pages automatically — go to Settings → Pages → Source: GitHub Actions"
 
