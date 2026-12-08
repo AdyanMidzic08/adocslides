@@ -43,7 +43,7 @@ func TestLoadAllKeys(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := Config{SourceDir: "talks", OutputDir: "out", Theme: "sky", RevealVersion: "4.6.0"}
+	want := Config{SourceDir: "talks", NotesDir: "notes", OutputDir: "out", Theme: "sky", RevealVersion: "4.6.0"}
 	if cfg != want {
 		t.Errorf("got %+v, want %+v", cfg, want)
 	}
