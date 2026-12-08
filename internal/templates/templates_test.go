@@ -26,7 +26,7 @@ func TestSlugify(t *testing.T) {
 
 func TestWriteTo(t *testing.T) {
 	dir := t.TempDir()
-	want := []string{".adocslides.yaml", ".github/workflows/slides.yml", "README.adoc", "notes/example.adoc", "slides/example.adoc"}
+	want := []string{".adocslides.yaml", ".github/workflows/slides.yml", "README.md", "notes/example.adoc", "slides/example.adoc"}
 
 	res, err := WriteTo(dir, false)
 	if err != nil {
