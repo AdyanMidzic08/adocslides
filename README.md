@@ -199,7 +199,18 @@ All keys are optional. Missing keys fall back to the values shown above.
 
 ### Automatically with the GitHub Action (recommended)
 
-`adocslides init` creates `.github/workflows/slides.yml`. To use it in an existing project, add this workflow yourself:
+`adocslides init` creates `.github/workflows/slides.yml` and sets up everything you need. Then push your project to GitHub:
+
+```bash
+git init
+git add .
+git commit -m "init"
+gh repo create <name> --public --source=. --remote=origin --push
+```
+
+Then set **Settings → Pages → Source: GitHub Actions** once — every push to `main` builds and deploys automatically.
+
+To add this workflow to an existing project manually:
 
 ```yaml
 name: Slides
@@ -223,6 +234,8 @@ jobs:
 ```
 
 Then set **Settings → Pages → Source: GitHub Actions** once. Every push to `main` builds and deploys your slides; no local `publish` needed.
+
+> **New project?** Use `adocslides init` — it creates the workflow for you. Then follow the `git init` / `gh repo create` steps above.
 
 | Input     | Default | Description                                         |
 | --------- | ------- | --------------------------------------------------- |
