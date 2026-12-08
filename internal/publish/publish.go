@@ -9,6 +9,22 @@ import (
 	"strings"
 )
 
+// Push commits all changes and pushes to origin main, triggering the GitHub Actions workflow.
+func Push() error {
+	steps := [][]string{
+		{"add", "."},
+		{"commit", "--allow-empty", "-m", "Update slides"},
+		{"push", "origin", "HEAD"},
+	}
+	for _, step := range steps {
+		if err := git(".", step...); err != nil {
+			return fmt.Errorf("git %s failed: %w", step[0], err)
+		}
+	}
+	fmt.Println("done! GitHub Actions will build and deploy to Pages.")
+	return nil
+}
+
 func GhPages(dir string) error {
 	remote, err := gitOutput("remote", "get-url", "origin")
 	if err != nil {
