@@ -251,6 +251,7 @@ Your slides are then available at `https://<username>.github.io/<repository>/`.
 | `docker is installed but not running` | Start Docker Desktop, run `colima start` or `sudo systemctl start docker`. |
 | `no .adoc files found in slides` | Run `adocslides init` or check `source` in `.adocslides.yaml`. |
 | Slides show a white screen | The `reveal_version` does not match the converter. Use the default from the config section. |
+| `could not write index.html: ... permission denied` (Linux) | `dist/` was created by an older version as root. Remove it once with `sudo rm -rf dist` and build again.|
 | `serve` fails with "address already in use" | Pick another port: `adocslides serve -p 3000`. |
 | Action fails with `manifest unknown` / `denied` | The image tag does not exist or the ghcr.io package is private. Use a released tag like `@v1`. |
 | Action deploy fails with 404 / "Pages not enabled" | Set **Settings → Pages → Source: GitHub Actions**. |
