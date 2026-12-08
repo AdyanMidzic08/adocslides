@@ -12,6 +12,8 @@ git init -b main
 git add .
 git commit -m "init: adocslides project" --allow-empty
 
+# drop a stale origin (e.g. from an earlier run) so gh can set the new one
+git remote remove origin 2>/dev/null || true
 gh repo create "$REPO" --public --source=. --remote=origin --push
 
 # enable GitHub Actions as Pages source (may fail if Pages not available on free plan — harmless)
