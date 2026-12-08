@@ -92,6 +92,11 @@ func runBuild() error {
 		return fmt.Errorf("could not write index.html: %w", err)
 	}
 
+	// copy README.md to dist/ so it is included in the GitHub Pages deployment
+	if data, err := os.ReadFile("README.md"); err == nil {
+		_ = os.WriteFile(filepath.Join(cfg.OutputDir, "README.md"), data, 0o644)
+	}
+
 	fmt.Printf("done: %d presentation(s), %d note(s) written to %s/\n", len(presentations), len(notes), cfg.OutputDir)
 	return nil
 }

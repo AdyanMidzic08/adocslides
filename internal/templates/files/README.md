@@ -103,8 +103,15 @@ theme: black
 
 ## Publishing
 
-Push to `main` — the included GitHub Actions workflow builds and deploys your slides automatically.
-First time: go to **Settings → Pages → Source: GitHub Actions**.
+Run `setup.sh` once to create the GitHub repo and enable Pages automatically:
+
+```bash
+bash setup.sh
+# or with a custom name:
+bash setup.sh my-repo-name
+```
+
+After that, every `git push` to `main` builds and deploys your slides automatically.
 
 Your slides will be live at `https://<username>.github.io/<repository>/`.
 
