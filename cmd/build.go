@@ -50,6 +50,8 @@ func runBuild() error {
 		"asciidoctor-revealjs",
 		"-a", "revealjsdir=https://cdn.jsdelivr.net/npm/reveal.js@" + cfg.RevealVersion,
 		"-a", "revealjs_theme=" + cfg.Theme,
+		// keep the current slide in the URL so a reload stays on it
+		"-a", "revealjs_hash=true",
 		"-R", cfg.SourceDir,
 		"-D", cfg.OutputDir,
 	}

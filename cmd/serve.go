@@ -13,7 +13,7 @@ var servePort int
 
 var serveCmd = &cobra.Command{
 	Use:   "serve",
-	Short: "Preview slides locally and rebuild on changes",
+	Short: "Preview slides and notes locally, rebuild and reload the browser on changes",
 	RunE: func(cmd *cobra.Command, args []string) error {
 		if err := runBuild(); err != nil {
 			return err
@@ -25,11 +25,13 @@ var serveCmd = &cobra.Command{
 		}
 
 		go func() {
-			err := watcher.Watch(cfg.SourceDir, func() {
+			err := watcher.Watch([]string{cfg.SourceDir, cfg.NotesDir}, func() {
 				fmt.Println("\nchange detected, rebuilding...")
 				if err := runBuild(); err != nil {
 					fmt.Println("build failed:", err)
+					return
 				}
+				server.Reload()
 			})
 			if err != nil {
 				fmt.Println("watcher stopped:", err)
