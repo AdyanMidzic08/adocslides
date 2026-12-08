@@ -2,6 +2,7 @@ package docker
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"os/exec"
 )
@@ -47,7 +48,13 @@ func Run(workDir string, args ...string) error {
 		return ErrNotInstalled
 	}
 
-	base := []string{"run", "--rm", "-v", workDir + ":/documents", "-w", "/documents", Image}
+	base := []string{"run", "--rm", "-v", workDir + ":/documents", "-w", "/documents"}
+	// Unter Linux schreibt der Container sonst als root, danach darf der Nutzer dist/ nicht mehr beschreiben.
+	// Getuid ist -1 auf Windows.
+	if uid := os.Getuid(); uid > 0 {
+		base = append(base, "--user", fmt.Sprintf("%d:%d", uid, os.Getgid()))
+	}
+	base = append(base, Image)
 	cmd := exec.Command("docker", append(base, args...)...)
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
