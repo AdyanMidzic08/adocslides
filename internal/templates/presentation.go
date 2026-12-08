@@ -29,3 +29,20 @@ Start writing here.
 * Point two
 `, title)
 }
+
+// Note returns the content for a new note .adoc file.
+func Note(title string) string {
+	return fmt.Sprintf(`= %s
+:toc: left
+:toclevels: 2
+
+== First Section
+
+Start writing here.
+
+== Second Section
+
+* Bullet one
+* Bullet two
+`, title)
+}

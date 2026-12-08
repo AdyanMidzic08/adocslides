@@ -29,7 +29,9 @@ func Collect(sourceDir string, files []string) ([]Presentation, error) {
 	return list, nil
 }
 
-// readTitle returns the first line starting with "= " or falls back to the relative path.
+// ReadTitle returns the first "= Title" line of an .adoc file, or the filename as fallback.
+func ReadTitle(path string) string { return readTitle(path, filepath.Base(path)) }
+
 func readTitle(path, fallback string) string {
 	file, err := os.Open(path)
 	if err != nil {

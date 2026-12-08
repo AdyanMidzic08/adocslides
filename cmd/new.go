@@ -12,10 +12,11 @@ import (
 )
 
 var newForce bool
+var newNotes bool
 
 var newCmd = &cobra.Command{
 	Use:   "new [title]",
-	Short: "Create a new presentation",
+	Short: "Create a new presentation or note",
 	Args:  cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		cfg, err := config.Load(config.FileName)
@@ -29,17 +30,23 @@ var newCmd = &cobra.Command{
 			return errors.New("title must contain at least one letter or number")
 		}
 
-		path := filepath.Join(cfg.SourceDir, slug+".adoc")
+		dir := cfg.SourceDir
+		content := templates.Presentation(title)
+		if newNotes {
+			dir = cfg.NotesDir
+			content = templates.Note(title)
+		}
+
+		path := filepath.Join(dir, slug+".adoc")
 
 		if _, err := os.Stat(path); err == nil && !newForce {
 			return fmt.Errorf("%s already exists, use --force to overwrite", path)
 		}
 
-		if err := os.MkdirAll(cfg.SourceDir, 0o755); err != nil {
-			return fmt.Errorf("could not create %s: %w", cfg.SourceDir, err)
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			return fmt.Errorf("could not create %s: %w", dir, err)
 		}
 
-		content := templates.Presentation(title)
 		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 			return fmt.Errorf("could not write %s: %w", path, err)
 		}
@@ -53,6 +60,7 @@ var newCmd = &cobra.Command{
 }
 
 func init() {
-	newCmd.Flags().BoolVarP(&newForce, "force", "f", false, "overwrite an existing presentation")
+	newCmd.Flags().BoolVarP(&newForce, "force", "f", false, "overwrite an existing file")
+	newCmd.Flags().BoolVarP(&newNotes, "notes", "n", false, "create a note instead of a presentation")
 	rootCmd.AddCommand(newCmd)
 }
