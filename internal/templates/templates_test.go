@@ -41,7 +41,7 @@ func TestWriteTo(t *testing.T) {
 		}
 	}
 
-	// zweiter Lauf darf eigene Änderungen nicht überschreiben
+	// second run must not overwrite user changes
 	cfg := filepath.Join(dir, ".adocslides.yaml")
 	os.WriteFile(cfg, []byte("mine"), 0o644)
 

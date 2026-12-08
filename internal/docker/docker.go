@@ -11,7 +11,7 @@ import (
 // Muss zur Version im Dockerfile passen.
 const Image = "asciidoctor/docker-asciidoctor:1.108.1"
 
-// Native ist im adocslides-Image gesetzt: asciidoctor-revealjs läuft dort direkt, ohne Docker.
+// Native is set inside the adocslides image: asciidoctor-revealjs runs directly, without Docker.
 func Native() bool {
 	return os.Getenv("ADOCSLIDES_NATIVE") != ""
 }
@@ -21,7 +21,7 @@ var (
 	ErrNotRunning   = errors.New("docker is installed but not running, start Docker Desktop, run 'colima start' or 'sudo systemctl start docker' and try again")
 )
 
-// Check prüft, ob Docker installiert ist und läuft.
+// Check verifies that Docker is installed and running.
 func Check() error {
 	if Native() {
 		return nil

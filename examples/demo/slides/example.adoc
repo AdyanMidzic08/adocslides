@@ -1,4 +1,4 @@
-= Meine erste Präsentation
+= My First Presentation
 :revealjs_theme: black
 
 == Hallo 👋

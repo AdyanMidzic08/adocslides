@@ -13,7 +13,7 @@ type Presentation struct {
 	Href  string
 }
 
-// Collect macht aus der Liste der .adoc-Dateien eine Liste mit Titel und Link.
+// Collect builds a Presentation list from a set of .adoc file paths.
 func Collect(sourceDir string, files []string) ([]Presentation, error) {
 	var list []Presentation
 
@@ -29,7 +29,7 @@ func Collect(sourceDir string, files []string) ([]Presentation, error) {
 	return list, nil
 }
 
-// readTitle sucht die erste Zeile, die mit "= " beginnt.
+// readTitle returns the first line starting with "= " or falls back to the relative path.
 func readTitle(path, fallback string) string {
 	file, err := os.Open(path)
 	if err != nil {
@@ -79,7 +79,7 @@ var indexTmpl = template.Must(template.New("index").Parse(`<!DOCTYPE html>
 </html>
 `))
 
-// WriteIndex schreibt die index.html in den Ausgabeordner.
+// WriteIndex writes index.html to the output directory.
 func WriteIndex(outputDir string, presentations, notes []Presentation) error {
 	f, err := os.Create(filepath.Join(outputDir, "index.html"))
 	if err != nil {

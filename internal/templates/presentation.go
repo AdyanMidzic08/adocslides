@@ -15,7 +15,7 @@ func Slugify(title string) string {
 	return strings.Trim(s, "-")
 }
 
-// Presentation erzeugt den Inhalt einer neuen Präsentation.
+// Presentation returns the content for a new .adoc file.
 func Presentation(title string) string {
 	return fmt.Sprintf(`= %s
 
