@@ -10,17 +10,19 @@ import (
 const FileName = ".adocslides.yaml"
 
 type Config struct {
-	SourceDir string `yaml:"source"`
-	OutputDir string `yaml:"output"`
-	Theme	  string `yaml:"theme"`
+	SourceDir     string `yaml:"source"`
+	NotesDir      string `yaml:"notes"`
+	OutputDir     string `yaml:"output"`
+	Theme         string `yaml:"theme"`
 	RevealVersion string `yaml:"reveal_version"`
 }
 
 func Default() Config {
-	return Config {
-		SourceDir: "slides",
-		OutputDir: "dist",
-		Theme: "black",
+	return Config{
+		SourceDir:     "slides",
+		NotesDir:      "notes",
+		OutputDir:     "dist",
+		Theme:         "black",
 		RevealVersion: "5.1.0",
 	}
 }

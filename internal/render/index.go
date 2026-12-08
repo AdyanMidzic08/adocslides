@@ -13,7 +13,7 @@ type Presentation struct {
 	Href  string
 }
 
-// Collect macht aus der Liste der .adoc-Dateien eine Liste mit Titel und Link.
+// Collect builds a Presentation list from a set of .adoc file paths.
 func Collect(sourceDir string, files []string) ([]Presentation, error) {
 	var list []Presentation
 
@@ -29,7 +29,7 @@ func Collect(sourceDir string, files []string) ([]Presentation, error) {
 	return list, nil
 }
 
-// readTitle sucht die erste Zeile, die mit "= " beginnt.
+// readTitle returns the first line starting with "= " or falls back to the relative path.
 func readTitle(path, fallback string) string {
 	file, err := os.Open(path)
 	if err != nil {
@@ -45,6 +45,11 @@ func readTitle(path, fallback string) string {
 		}
 	}
 	return fallback
+}
+
+type indexData struct {
+	Presentations []Presentation
+	Notes         []Presentation
 }
 
 var indexTmpl = template.Must(template.New("index").Parse(`<!DOCTYPE html>
@@ -64,19 +69,23 @@ var indexTmpl = template.Must(template.New("index").Parse(`<!DOCTYPE html>
 <body>
 <h1>Presentations</h1>
 <ul>
-{{range .}}  <li><a href="{{.Href}}">{{.Title}}</a></li>
+{{range .Presentations}}  <li><a href="{{.Href}}">{{.Title}}</a></li>
 {{end}}</ul>
+{{if .Notes}}<h2>Notes</h2>
+<ul>
+{{range .Notes}}  <li><a href="{{.Href}}">{{.Title}}</a></li>
+{{end}}</ul>{{end}}
 </body>
 </html>
 `))
 
-// WriteIndex schreibt die index.html in den Ausgabeordner.
-func WriteIndex(outputDir string, list []Presentation) error {
+// WriteIndex writes index.html to the output directory.
+func WriteIndex(outputDir string, presentations, notes []Presentation) error {
 	f, err := os.Create(filepath.Join(outputDir, "index.html"))
 	if err != nil {
 		return err
 	}
 	defer f.Close()
 
-	return indexTmpl.Execute(f, list)
+	return indexTmpl.Execute(f, indexData{Presentations: presentations, Notes: notes})
 }

@@ -25,7 +25,7 @@ func GhPages(dir string) error {
 		return fmt.Errorf("could not copy %s: %w", dir, err)
 	}
 
-	// verhindert, dass GitHub Pages die Dateien mit Jekyll verarbeitet
+	// prevents GitHub Pages from processing the files with Jekyll
 	if err := os.WriteFile(filepath.Join(tmp, ".nojekyll"), nil, 0o644); err != nil {
 		return err
 	}
@@ -45,7 +45,7 @@ func GhPages(dir string) error {
 	return nil
 }
 
-// git führt einen git-Befehl im Ordner dir aus und zeigt die Ausgabe an.
+// git runs a git command in dir and streams its output.
 func git(dir string, args ...string) error {
 	cmd := exec.Command("git", args...)
 	cmd.Dir = dir
@@ -54,7 +54,7 @@ func git(dir string, args ...string) error {
 	return cmd.Run()
 }
 
-// gitOutput führt einen git-Befehl aus und gibt seine Ausgabe als Text zurück.
+// gitOutput runs a git command and returns its trimmed stdout.
 func gitOutput(args ...string) (string, error) {
 	out, err := exec.Command("git", args...).Output()
 	return strings.TrimSpace(string(out)), err

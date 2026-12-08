@@ -3,6 +3,7 @@ package cmd
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 
 	"github.com/adyanmidzic08/adocslides/internal/config"
 	"github.com/adyanmidzic08/adocslides/internal/docker"
@@ -41,6 +42,10 @@ func runBuild() error {
 		return fmt.Errorf("could not get current directory: %w", err)
 	}
 
+	if err := os.MkdirAll(cfg.OutputDir, 0o755); err != nil {
+		return fmt.Errorf("could not create output dir: %w", err)
+	}
+
 	dockerArgs := []string{
 		"asciidoctor-revealjs",
 		"-a", "revealjsdir=https://cdn.jsdelivr.net/npm/reveal.js@" + cfg.RevealVersion,
@@ -50,20 +55,44 @@ func runBuild() error {
 	}
 	dockerArgs = append(dockerArgs, files...)
 
-	fmt.Printf("rendering %d file(s)...\n", len(files))
+	fmt.Printf("rendering %d presentation(s)...\n", len(files))
 	if err := docker.Run(workDir, dockerArgs...); err != nil {
 		return fmt.Errorf("rendering failed: %w", err)
 	}
 
-	list, err := render.Collect(cfg.SourceDir, files)
+	presentations, err := render.Collect(cfg.SourceDir, files)
 	if err != nil {
 		return fmt.Errorf("could not collect presentations: %w", err)
 	}
-	if err := render.WriteIndex(cfg.OutputDir, list); err != nil {
+
+	// render notes if the notes directory exists and contains .adoc files
+	var notes []render.Presentation
+	noteFiles, err := render.FindAdocFiles(cfg.NotesDir)
+	if err == nil && len(noteFiles) > 0 {
+		notesOut := filepath.Join(cfg.OutputDir, "notes")
+		if err := os.MkdirAll(notesOut, 0o755); err != nil {
+			return fmt.Errorf("could not create notes output dir: %w", err)
+		}
+		noteArgs := []string{"asciidoctor", "-R", cfg.NotesDir, "-D", notesOut}
+		noteArgs = append(noteArgs, noteFiles...)
+		fmt.Printf("rendering %d note(s)...\n", len(noteFiles))
+		if err := docker.Run(workDir, noteArgs...); err != nil {
+			return fmt.Errorf("notes rendering failed: %w", err)
+		}
+		notes, err = render.Collect(cfg.NotesDir, noteFiles)
+		if err != nil {
+			return fmt.Errorf("could not collect notes: %w", err)
+		}
+		for i := range notes {
+			notes[i].Href = "notes/" + notes[i].Href
+		}
+	}
+
+	if err := render.WriteIndex(cfg.OutputDir, presentations, notes); err != nil {
 		return fmt.Errorf("could not write index.html: %w", err)
 	}
 
-	fmt.Printf("done: %d presentation(s) written to %s/\n", len(list), cfg.OutputDir)
+	fmt.Printf("done: %d presentation(s), %d note(s) written to %s/\n", len(presentations), len(notes), cfg.OutputDir)
 	return nil
 }
 

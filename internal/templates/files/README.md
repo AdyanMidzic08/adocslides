@@ -47,6 +47,25 @@ These notes are only visible in presenter mode (press S).
 --
 ```
 
+## Writing notes
+
+Each `.adoc` file in `notes/` becomes a standalone HTML document (not a presentation) — perfect for lecture notes, meeting minutes, or reference pages.
+
+```asciidoc
+= My Lecture Notes
+:toc: left
+
+== Topic One
+
+Regular paragraphs, lists, tables and code blocks.
+
+== Topic Two
+
+NOTE: Admonitions work too.
+```
+
+Notes appear in the index below the presentations and are rendered with a table of contents on the left.
+
 ## Themes
 
 Change the theme in `.adocslides.yaml`:
@@ -55,29 +74,29 @@ Change the theme in `.adocslides.yaml`:
 theme: black
 ```
 
-| Theme       | Look                        |
-| ----------- | --------------------------- |
+| Theme       | Look                          |
+| ----------- | ----------------------------- |
 | `black`     | Dark, high contrast (default) |
-| `white`     | Clean, light background     |
-| `league`    | Gray, bold headers          |
-| `beige`     | Warm, paper-like            |
-| `sky`       | Blue gradient               |
-| `night`     | Dark blue                   |
-| `serif`     | Classic, typographic        |
-| `simple`    | Minimal, no distractions    |
-| `solarized` | Solarized color scheme      |
-| `moon`      | Dark, muted tones           |
-| `blood`     | Dark with red accents       |
-| `dracula`   | Dark with purple accents    |
+| `white`     | Clean, light background       |
+| `league`    | Gray, bold headers            |
+| `beige`     | Warm, paper-like              |
+| `sky`       | Blue gradient                 |
+| `night`     | Dark blue                     |
+| `serif`     | Classic, typographic          |
+| `simple`    | Minimal, no distractions      |
+| `solarized` | Solarized color scheme        |
+| `moon`      | Dark, muted tones             |
+| `blood`     | Dark with red accents         |
+| `dracula`   | Dark with purple accents      |
 
 ## Commands
 
-| Command              | What it does                              |
-| -------------------- | ----------------------------------------- |
-| `adocslides build`   | Render all slides to `dist/`              |
-| `adocslides serve`   | Live preview at http://localhost:8080     |
-| `adocslides new "Title"` | Create a new slide file               |
-| `adocslides publish` | Deploy manually to GitHub Pages           |
+| Command                  | What it does                              |
+| ------------------------ | ----------------------------------------- |
+| `adocslides build`       | Render all slides and notes to `dist/`    |
+| `adocslides serve`       | Live preview at http://localhost:8080     |
+| `adocslides new "Title"` | Create a new slide file                   |
+| `adocslides publish`     | Deploy manually to GitHub Pages           |
 
 ## Publishing
 

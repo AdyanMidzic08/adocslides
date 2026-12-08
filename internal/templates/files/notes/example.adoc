@@ -1,0 +1,47 @@
+= Example Notes
+:toc: left
+:toclevels: 2
+
+== Introduction
+
+Write your notes here. Each `= Heading` becomes a page title, `==` sections
+appear in the table of contents on the left.
+
+== AsciiDoc Basics
+
+=== Text Formatting
+
+*bold*, _italic_, `monospace`, https://asciidoc.org[links].
+
+=== Lists
+
+* Bullet one
+* Bullet two
+** Nested bullet
+
+. Step one
+. Step two
+
+=== Code
+
+[source,bash]
+----
+echo "Hello, world!"
+----
+
+=== Tables
+
+|===
+| Column A | Column B
+
+| Value 1  | Value 2
+| Value 3  | Value 4
+|===
+
+== Tips
+
+NOTE: This is a note admonition.
+
+TIP: This is a tip.
+
+WARNING: This is a warning.

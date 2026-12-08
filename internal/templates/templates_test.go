@@ -26,7 +26,7 @@ func TestSlugify(t *testing.T) {
 
 func TestWriteTo(t *testing.T) {
 	dir := t.TempDir()
-	want := []string{".adocslides.yaml", ".github/workflows/slides.yml", "README.md", "slides/example.adoc"}
+	want := []string{".adocslides.yaml", ".github/workflows/slides.yml", "README.md", "notes/example.adoc", "slides/example.adoc"}
 
 	res, err := WriteTo(dir, false)
 	if err != nil {
@@ -41,7 +41,7 @@ func TestWriteTo(t *testing.T) {
 		}
 	}
 
-	// zweiter Lauf darf eigene Änderungen nicht überschreiben
+	// second run must not overwrite user changes
 	cfg := filepath.Join(dir, ".adocslides.yaml")
 	os.WriteFile(cfg, []byte("mine"), 0o644)
 

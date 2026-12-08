@@ -30,7 +30,8 @@
 - **Write slides as text**: Every presentation is a single `.adoc` file that is easy to read, diff and version with Git.
 - **One-command setup**: `init` scaffolds a ready-to-use project, `new` creates a presentation from a template.
 - **Live preview**: `serve` starts a local web server and rebuilds automatically whenever an `.adoc` file changes.
-- **Automatic index page**: Every build generates an `index.html` that links to all of your presentations.
+- **Automatic index page**: Every build generates an `index.html` that links to all of your presentations and notes.
+- **Lecture notes**: Drop `.adoc` files in `notes/` and they are rendered as full HTML documents (with TOC) alongside your slides.
 - **Automatic publishing**: A GitHub Action builds and deploys your slides on every `git push`. `publish` remains available for manual deploys.
 - **No toolchain to install**: Rendering runs inside the official Asciidoctor Docker image, so Ruby and Asciidoctor never touch your machine.
 
@@ -148,7 +149,7 @@ adocslides serve                     # preview at http://localhost:8080
 | -------------------------- | ------------------------------------------------------------------ |
 | `adocslides init`          | Sets up config, example slides and a GitHub Actions workflow       |
 | `adocslides new "<title>"` | Creates a new presentation in the source directory                 |
-| `adocslides build`         | Renders all `.adoc` files and writes an `index.html`               |
+| `adocslides build`         | Renders all slides and notes, writes an `index.html`               |
 | `adocslides serve`         | Builds, serves the output locally and rebuilds on every change     |
 | `adocslides publish`       | Deploys the output directory to GitHub Pages (run `build` first)   |
 
