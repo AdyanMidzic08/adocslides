@@ -88,15 +88,6 @@ func runBuild() error {
 		}
 	}
 
-	// render README.adoc from project root if present → dist/README.html
-	if _, err := os.Stat("README.adoc"); err == nil {
-		if err := docker.Run(workDir, "asciidoctor", "README.adoc", "-D", cfg.OutputDir); err != nil {
-			return fmt.Errorf("README rendering failed: %w", err)
-		}
-		title := render.ReadTitle("README.adoc")
-		notes = append([]render.Presentation{{Title: title, Href: "README.html"}}, notes...)
-	}
-
 	if err := render.WriteIndex(cfg.OutputDir, presentations, notes); err != nil {
 		return fmt.Errorf("could not write index.html: %w", err)
 	}
