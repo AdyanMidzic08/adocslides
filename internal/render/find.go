@@ -1,6 +1,7 @@
 package render
 
 import (
+	"errors"
 	"io/fs"
 	"path/filepath"
 	"strings"
@@ -10,7 +11,10 @@ func FindAdocFiles(dir string) ([]string, error) {
 	var files []string
 
 	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
-		if(err != nil) {
+		if path == dir && errors.Is(err, fs.ErrNotExist) {
+			return nil
+		}
+		if err != nil {
 			return err
 		}
 
@@ -21,5 +25,5 @@ func FindAdocFiles(dir string) ([]string, error) {
 
 	})
 
-	return files,err
+	return files, err
 }

@@ -25,16 +25,18 @@ func runBuild() error {
 		return fmt.Errorf("could not load config: %w", err)
 	}
 
-	if err := docker.Check(); err != nil {
-		return err
-	}
-
 	files, err := render.FindAdocFiles(cfg.SourceDir)
 	if err != nil {
 		return fmt.Errorf("could not search %s: %w", cfg.SourceDir, err)
 	}
-	if len(files) == 0 {
-		return fmt.Errorf("no .adoc files found in %s", cfg.SourceDir)
+	noteFiles, err := render.FindAdocFiles(cfg.NotesDir)
+	if err != nil {
+		return fmt.Errorf("could not search %s: %w", cfg.NotesDir, err)
+	}
+	if len(files) > 0 || len(noteFiles) > 0 {
+		if err := docker.Check(); err != nil {
+			return err
+		}
 	}
 
 	workDir, err := os.Getwd()
@@ -46,20 +48,22 @@ func runBuild() error {
 		return fmt.Errorf("could not create output dir: %w", err)
 	}
 
-	dockerArgs := []string{
-		"asciidoctor-revealjs",
-		"-a", "revealjsdir=https://cdn.jsdelivr.net/npm/reveal.js@" + cfg.RevealVersion,
-		"-a", "revealjs_theme=" + cfg.Theme,
-		// keep the current slide in the URL so a reload stays on it
-		"-a", "revealjs_hash=true",
-		"-R", cfg.SourceDir,
-		"-D", cfg.OutputDir,
-	}
-	dockerArgs = append(dockerArgs, files...)
+	if len(files) > 0 {
+		dockerArgs := []string{
+			"asciidoctor-revealjs",
+			"-a", "revealjsdir=https://cdn.jsdelivr.net/npm/reveal.js@" + cfg.RevealVersion,
+			"-a", "revealjs_theme=" + cfg.Theme,
+			// keep the current slide in the URL so a reload stays on it
+			"-a", "revealjs_hash=true",
+			"-R", cfg.SourceDir,
+			"-D", cfg.OutputDir,
+		}
+		dockerArgs = append(dockerArgs, files...)
 
-	fmt.Printf("rendering %d presentation(s)...\n", len(files))
-	if err := docker.Run(workDir, dockerArgs...); err != nil {
-		return fmt.Errorf("rendering failed: %w", err)
+		fmt.Printf("rendering %d presentation(s)...\n", len(files))
+		if err := docker.Run(workDir, dockerArgs...); err != nil {
+			return fmt.Errorf("rendering failed: %w", err)
+		}
 	}
 
 	presentations, err := render.Collect(cfg.SourceDir, files)
@@ -69,8 +73,7 @@ func runBuild() error {
 
 	// render notes if the notes directory exists and contains .adoc files
 	var notes []render.Presentation
-	noteFiles, err := render.FindAdocFiles(cfg.NotesDir)
-	if err == nil && len(noteFiles) > 0 {
+	if len(noteFiles) > 0 {
 		notesOut := filepath.Join(cfg.OutputDir, "notes")
 		if err := os.MkdirAll(notesOut, 0o755); err != nil {
 			return fmt.Errorf("could not create notes output dir: %w", err)
