@@ -29,7 +29,6 @@ func Collect(sourceDir string, files []string) ([]Presentation, error) {
 	return list, nil
 }
 
-
 func readTitle(path, fallback string) string {
 	file, err := os.Open(path)
 	if err != nil {
@@ -68,13 +67,15 @@ var indexTmpl = template.Must(template.New("index").Parse(`<!DOCTYPE html>
 </head>
 <body>
 <h1>Presentations</h1>
+{{if .Presentations}}
 <ul>
 {{range .Presentations}}  <li><a href="{{.Href}}">{{.Title}}</a></li>
 {{end}}</ul>
+{{else}}<p>No presentations yet.</p>{{end}}
 {{if .Notes}}<h2>Notes</h2>
 <ul>
 {{range .Notes}}  <li><a href="{{.Href}}">{{.Title}}</a></li>
-{{end}}</ul>{{end}}
+{{end}}</ul>{{else if not .Presentations}}<p>No notes yet.</p>{{end}}
 </body>
 </html>
 `))
